@@ -142,6 +142,7 @@ function render() {
     : 'Claude Desktop not found';
   $('#launchAll').disabled = !c || state.profiles.every((p) => p.running);
   $('#linkHandler').checked = state.linkHandler;
+  $('#startAtLogin').checked = state.startAtLogin;
 
   const banner = $('#banner');
   banner.classList.toggle('hidden', !!c);
@@ -261,6 +262,11 @@ $('#linkDialog').addEventListener('cancel', (e) => { e.preventDefault(); $('#lin
 
 $('#newProfile').addEventListener('click', () => editProfile());
 $('#launchAll').addEventListener('click', () => act(() => api.launchAll(), { ok: 'Launching profiles…' }));
+
+$('#startAtLogin').addEventListener('change', (e) => {
+  const on = e.target.checked;
+  act(() => api.setStartAtLogin(on), { ok: on ? 'Bunshin will start with Windows' : 'Bunshin won’t start with Windows' });
+});
 
 $('#linkHandler').addEventListener('change', async (e) => {
   const enabled = e.target.checked;

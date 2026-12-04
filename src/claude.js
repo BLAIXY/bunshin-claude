@@ -123,7 +123,11 @@ function launch(claude, profile, extraArgs = []) {
   if (profile.configDir) fs.mkdirSync(profile.configDir, { recursive: true });
   pinToOwnFolder(claude, profile);
 
-  const args = profile.isDefault ? [] : [`--user-data-dir=${profile.dataDir}`];
+  // The stock profile normally starts bare, but with a link it gets its folder
+  // spelled out: a bare `Claude.exe "claude://..."` is what the link watcher
+  // kills, and the explicit folder is the same one Claude would use anyway.
+  const args = profile.isDefault && !extraArgs.length ? [] : [`--user-data-dir=${profile.dataDir}`];
+  if (!fs.existsSync(claude.exe)) throw new Error('Claude Desktop was updated or moved; try again in a moment.');
   const child = spawn(claude.exe, [...args, ...extraArgs], {
     detached: true,
     stdio: 'ignore',
@@ -169,8 +173,16 @@ function userDataDirOf(cmdline) {
   return m ? (m[1] || m[2]) : null;
 }
 
-// Main (browser) process of a profile. Matching on the exe path matters: the
-// Claude Code CLI is also a "claude.exe", without --user-data-dir.
+// The Claude Desktop app itself, in any installed version (the Store path
+// carries the version number). The Claude Code CLI is also a "claude.exe", but
+// it lives elsewhere and must never match.
+function isClaudeAppExe(claude, exePath) {
+  if (!exePath) return false;
+  if (claude.kind === 'msix') return /\\WindowsApps\\Claude_[^\\]+\\app\\Claude\.exe$/i.test(exePath);
+  return samePath(exePath, claude.exe);
+}
+
+// Main (browser) process of a profile.
 async function findMainPids(claude, profile) {
   const out = await powershell(
     "Get-CimInstance Win32_Process -Filter \"Name='Claude.exe'\" | Select-Object ProcessId, ExecutablePath, CommandLine | ConvertTo-Json -Compress"
@@ -178,7 +190,7 @@ async function findMainPids(claude, profile) {
   if (!out.trim()) return [];
   const procs = [].concat(JSON.parse(out));
   return procs
-    .filter((p) => p.ExecutablePath && samePath(p.ExecutablePath, claude.exe))
+    .filter((p) => isClaudeAppExe(claude, p.ExecutablePath))
     .filter((p) => p.CommandLine && !/--type=/.test(p.CommandLine))
     .filter((p) => {
       const dir = userDataDirOf(p.CommandLine);
@@ -289,6 +301,7 @@ module.exports = {
   launch,
   isRunning,
   isSignedIn,
+  isClaudeAppExe,
   liveDataDir,
   stop,
   registerAsLinkApp,

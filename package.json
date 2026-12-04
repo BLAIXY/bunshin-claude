@@ -1,7 +1,7 @@
 {
   "name": "bunshin-claude",
   "productName": "Bunshin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Multi-instance launcher for Claude Desktop (one isolated profile per instance).",
   "keywords": [
     "claude",
@@ -18,7 +18,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test \"test/**/*.test.js\"",
-    "dist": "electron-builder --win portable"
+    "dist": "electron-builder --win nsis portable"
   },
   "devDependencies": {
     "electron": "^38.0.0",
@@ -33,10 +33,23 @@
       "package.json"
     ],
     "win": {
-      "target": "portable"
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bunshin",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Bunshin-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "Bunshin-${version}.exe"
+      "artifactName": "Bunshin-${version}-portable.${ext}"
     }
   },
   "allowScripts": {

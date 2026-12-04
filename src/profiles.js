@@ -17,9 +17,21 @@ class ProfileStore {
   }
 
   load() {
+    let raw;
     try {
-      this.profiles = JSON.parse(fs.readFileSync(this.file, 'utf8')).profiles || [];
+      raw = fs.readFileSync(this.file, 'utf8');
+    } catch (err) {
+      if (err.code !== 'ENOENT') throw err;
+      this.profiles = this.defaults();
+      this.save();
+      return;
+    }
+    try {
+      // A BOM (Notepad, PowerShell 5) is not an error.
+      this.profiles = JSON.parse(raw.replace(/^﻿/, '')).profiles || [];
     } catch {
+      // Never overwrite a list we could not read: keep it next to the new one.
+      fs.copyFileSync(this.file, `${this.file}.unreadable-${Date.now()}`);
       this.profiles = this.defaults();
       this.save();
     }

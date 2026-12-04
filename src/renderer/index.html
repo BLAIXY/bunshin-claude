@@ -26,11 +26,18 @@
 
   <footer>
     <span id="claudeInfo" class="muted"></span>
-    <label class="switch" title="Register Bunshin as the Windows handler for claude:// links (browser sign-in callbacks).">
-      <input type="checkbox" id="linkHandler">
-      <span class="track"></span>
-      Link routing
-    </label>
+    <div class="switches">
+      <label class="switch" title="Start Bunshin in the notification area when you sign in to Windows, so it can reopen your profiles after a Claude update.">
+        <input type="checkbox" id="startAtLogin">
+        <span class="track"></span>
+        Start with Windows
+      </label>
+      <label class="switch" title="Register Bunshin as the Windows handler for claude:// links (browser sign-in callbacks).">
+        <input type="checkbox" id="linkHandler">
+        <span class="track"></span>
+        Link routing
+      </label>
+    </div>
   </footer>
 
   <!-- create / edit -->

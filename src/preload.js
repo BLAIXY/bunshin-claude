@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld('bunshin', {
   routeLink: call('link:route'),
   dismissLink: call('link:dismiss'),
   setLinkHandler: call('linkHandler:set'),
+  setStartAtLogin: call('loginItem:set'),
   onState: (fn) => ipcRenderer.on('state', (_e, s) => fn(s)),
   onToast: (fn) => ipcRenderer.on('toast', (_e, msg) => fn(msg)),
 });

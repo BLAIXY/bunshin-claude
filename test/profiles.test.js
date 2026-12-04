@@ -51,6 +51,22 @@ test('profiles persist across reloads', () => {
   assert.strictEqual(q.shareHistory, false);
 });
 
+test('reads a list saved with a BOM', () => {
+  const file = path.join(root, 'bom.json');
+  fs.writeFileSync(file, '\uFEFF' + JSON.stringify({ profiles: [{ id: 'x', name: 'Mine', dataDir: 'C:\\d' }] }));
+  assert.deepStrictEqual(new ProfileStore(file).profiles.map((p) => p.name), ['Mine']);
+});
+
+test('keeps an unreadable list instead of overwriting it', () => {
+  const file = path.join(root, 'broken.json');
+  fs.writeFileSync(file, '{ not json');
+  const store = new ProfileStore(file);
+  assert.deepStrictEqual(store.profiles.map((p) => p.name), ['Personal', 'Work']);
+  const kept = fs.readdirSync(root).filter((f) => f.startsWith('broken.json.unreadable-'));
+  assert.strictEqual(kept.length, 1);
+  assert.strictEqual(fs.readFileSync(path.join(root, kept[0]), 'utf8'), '{ not json');
+});
+
 test('rejects an empty name', () => {
   assert.throws(() => newStore().create({ name: '   ' }), /required/);
 });
