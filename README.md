@@ -106,3 +106,6 @@ test/           unit tests
 ## License
 
 [MIT](LICENSE)
+
+
+If you find this project helpful, please consider giving it a ⭐!
